@@ -1,0 +1,80 @@
+package org.Cry_Legende.sHSelection;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class FormeTest {
+
+    @Test
+    void uneBoiteADouzeAretesQuiVontDuBlocMinAuBoutDuBlocMax() {
+        List<Forme.Barre> b = Forme.boite(Forme.Genre.SELECTION, 0, 64, 0, 2, 66, 4);
+        assertEquals(12, b.size());
+        double xMax = b.stream().mapToDouble(x -> Math.max(x.x1(), x.x2())).max().orElseThrow();
+        double zMax = b.stream().mapToDouble(x -> Math.max(x.z1(), x.z2())).max().orElseThrow();
+        assertEquals(3.0, xMax);
+        assertEquals(5.0, zMax);
+        assertEquals(8, b.stream().filter(x -> x.longueur() == 3.0).count());
+        assertEquals(4, b.stream().filter(x -> x.longueur() == 3.0 && x.y1() == x.y2()).count());
+    }
+
+    @Test
+    void uneBarreTropLongueEstCoupeeEnMorceauxContigus() {
+        List<Forme.Barre> coupees = Forme.couper(List.of(new Forme.Barre(Forme.Genre.SELECTION, 0, 0, 0, 200, 0, 0)), 64);
+        assertEquals(4, coupees.size());
+        assertEquals(0.0, coupees.getFirst().x1());
+        assertEquals(200.0, coupees.getLast().x2(), 1e-9);
+        for (int i = 1; i < coupees.size(); i++) {
+            assertEquals(coupees.get(i - 1).x2(), coupees.get(i).x1(), 1e-9);
+        }
+        assertTrue(coupees.stream().allMatch(c -> c.longueur() <= 64.0 + 1e-9));
+    }
+
+    @Test
+    void deuxFormesIdentiquesSontEgalesEtServentASavoirSiLaZoneAChange() {
+        assertEquals(new Forme(Forme.boite(Forme.Genre.SELECTION, 0, 0, 0, 1, 1, 1), List.of()),
+                new Forme(Forme.boite(Forme.Genre.SELECTION, 0, 0, 0, 1, 1, 1), List.of()));
+        assertTrue(!new Forme(Forme.boite(Forme.Genre.SELECTION, 0, 0, 0, 1, 1, 1), List.of())
+                .equals(new Forme(Forme.boite(Forme.Genre.SELECTION, 0, 0, 0, 1, 1, 2), List.of())));
+    }
+
+    @Test
+    void unPrismeADesAretesVerticalesEtDeuxContours() {
+        List<Forme.Barre> p = Forme.prisme(Forme.Genre.SELECTION, List.of(new int[] {0, 0}, new int[] {4, 0}, new int[] {4, 4}), 10, 12);
+        // trois sommets : trois arêtes verticales, trois côtés en bas, trois en haut
+        assertEquals(9, p.size());
+    }
+
+    /** Les huit coins du bloc étiré, tournés, doivent retomber autour de la barre : de bout en bout, et d'épaisseur e. */
+    @Test
+    void laPoseDUneBarreLaFaitCouvrirExactementDeUnBoutALAutre() {
+        Forme.Barre[] barres = {
+                new Forme.Barre(Forme.Genre.SELECTION, 0, 65, 0, 7, 65, 0),
+                new Forme.Barre(Forme.Genre.SELECTION, 7, 65, 0, 7, 71, 0),
+                new Forme.Barre(Forme.Genre.SELECTION, 7, 71, 7, 7, 71, 0),
+                new Forme.Barre(Forme.Genre.SELECTION, 3, 3, 3, 0, 0, 0),
+        };
+        for (Forme.Barre b : barres) {
+            Forme.Pose p = b.pose(0.1f);
+            double mx = (b.x1() + b.x2()) / 2, my = (b.y1() + b.y2()) / 2, mz = (b.z1() + b.z2()) / 2;
+            org.joml.Vector3f dir = new org.joml.Vector3f((float) (b.x2() - b.x1()), (float) (b.y2() - b.y1()), (float) (b.z2() - b.z1())).normalize();
+            double minAxe = Double.MAX_VALUE, maxAxe = -Double.MAX_VALUE, ecartMax = 0;
+            for (int i = 0; i < 8; i++) {
+                org.joml.Vector3f v = new org.joml.Vector3f((i & 1), ((i >> 1) & 1), ((i >> 2) & 1)).mul(p.echelle()).rotate(p.rotation()).add(p.translation());
+                // position du coin par rapport au milieu de la barre
+                double along = v.dot(dir);
+                minAxe = Math.min(minAxe, along);
+                maxAxe = Math.max(maxAxe, along);
+                org.joml.Vector3f perp = new org.joml.Vector3f(v).sub(new org.joml.Vector3f(dir).mul((float) along));
+                ecartMax = Math.max(ecartMax, perp.length());
+            }
+            assertEquals(-b.longueur() / 2, minAxe, 1e-4);
+            assertEquals(b.longueur() / 2, maxAxe, 1e-4);
+            // un coin est à e/2 de l'axe dans les deux sens : racine de 2 fois e/2
+            assertEquals(0.05 * Math.sqrt(2), ecartMax, 1e-4);
+        }
+    }
+}

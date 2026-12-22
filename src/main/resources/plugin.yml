@@ -1,0 +1,35 @@
+name: SHSelection
+version: '${project.version}'
+main: org.Cry_Legende.sHSelection.SHSelection
+api-version: '1.21'
+author: Cry_Legende
+description: Montre à chaque joueur le contour de la zone qu'il choisit avec WorldEdit, avec des display envoyés à lui seul.
+softdepend:
+  - FastAsyncWorldEdit
+  - WorldEdit
+  - PlaceholderAPI
+
+commands:
+  zone:
+    description: Montre ou cache le contour de la zone choisie avec WorldEdit, ou de la copie en attente (/zone copie).
+    usage: /<command> [copie]
+  shselection:
+    description: Administration de SHSelection.
+    usage: /<command> <reload|info>
+
+permissions:
+  shselection.zone:
+    description: Voit le contour de sa zone WorldEdit et le montre ou le cache avec /zone.
+    default: op
+  shselection.admin:
+    description: Toutes les sous-commandes de /shselection.
+    default: op
+    children:
+      shselection.admin.reload: true
+      shselection.admin.info: true
+  shselection.admin.reload:
+    description: Recharger config.yml et messages.yml.
+    default: op
+  shselection.admin.info:
+    description: Voir les contours montrés en ce moment.
+    default: op

@@ -1,4 +1,4 @@
-package org.Cry_Legende.sHSelection;
+package org.Cry_Legende.sHWESelection;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -23,9 +23,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Montre à chaque joueur, par des display envoyés à lui seul, le contour de la zone qu'il choisit avec WorldEdit. */
-public final class SHSelection extends JavaPlugin implements TabExecutor {
+public final class SHWESelection extends JavaPlugin implements TabExecutor {
 
-    static final String PERMISSION = "shselection.zone";
+    static final String PERMISSION = "shweselection.zone";
     private static final List<String> SOUS_COMMANDES = List.of("reload", "info");
 
     private volatile Reglages reglages;
@@ -44,7 +44,7 @@ public final class SHSelection extends JavaPlugin implements TabExecutor {
         declarerPermissions();
         PluginManager pm = getServer().getPluginManager();
         if (!pm.isPluginEnabled("FastAsyncWorldEdit") && !pm.isPluginEnabled("WorldEdit")) {
-            getLogger().severe("Ni WorldEdit ni FastAsyncWorldEdit sur ce serveur : rien à montrer, SHSelection s'arrête.");
+            getLogger().severe("Ni WorldEdit ni FastAsyncWorldEdit sur ce serveur : rien à montrer, SHWESelection s'arrête.");
             pm.disablePlugin(this);
             return;
         }
@@ -52,12 +52,12 @@ public final class SHSelection extends JavaPlugin implements TabExecutor {
             reglages = lireReglages();
             textes = new Textes(lire("messages.yml"));
         } catch (RuntimeException e) {
-            getLogger().severe("Configuration invalide, SHSelection s'arrête : " + e.getMessage());
+            getLogger().severe("Configuration invalide, SHWESelection s'arrête : " + e.getMessage());
             pm.disablePlugin(this);
             return;
         }
         lireJoueurs();
-        for (String nom : List.of("zone", "shselection")) {
+        for (String nom : List.of("zone", "shweselection")) {
             PluginCommand c = getCommand(nom);
             c.setExecutor(this);
             c.setTabCompleter(this);
@@ -165,7 +165,7 @@ public final class SHSelection extends JavaPlugin implements TabExecutor {
             return true;
         }
         String sous = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
-        if (!SOUS_COMMANDES.contains(sous) || !s.hasPermission("shselection.admin." + sous)) {
+        if (!SOUS_COMMANDES.contains(sous) || !s.hasPermission("shweselection.admin." + sous)) {
             textes.envoyer(s, "usage", "sous-commandes", String.join("|", permises(s)));
             return true;
         }
@@ -188,7 +188,7 @@ public final class SHSelection extends JavaPlugin implements TabExecutor {
     private static List<String> permises(CommandSender s) {
         List<String> out = new ArrayList<>();
         for (String c : SOUS_COMMANDES) {
-            if (s.hasPermission("shselection.admin." + c)) {
+            if (s.hasPermission("shweselection.admin." + c)) {
                 out.add(c);
             }
         }

@@ -1,4 +1,4 @@
-package org.Cry_Legende.sHSelection;
+package org.Cry_Legende.sHWESelection;
 
 import org.junit.jupiter.api.Test;
 

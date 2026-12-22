@@ -1,4 +1,4 @@
-package org.Cry_Legende.sHSelection;
+package org.Cry_Legende.sHWESelection;
 
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;

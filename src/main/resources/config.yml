@@ -1,5 +1,5 @@
 # ======================================================================== #
-#                       SHSelection - Configuration                        #
+#                       SHWESelection - Configuration                        #
 # ======================================================================== #
 #
 # Montre à chaque joueur le contour de la zone qu'il choisit avec WorldEdit (ou FastAsyncWorldEdit) : une barre le long
@@ -12,22 +12,22 @@
 # convexe) est tracée par la boîte qui l'entoure.
 #
 # Fichiers : config.yml (ce fichier), messages.yml (tous les textes), joueurs.yml (le choix des joueurs, écrit par le
-# plugin : ne pas le modifier serveur allumé). Tout se change sans toucher au code, puis /shselection reload.
+# plugin : ne pas le modifier serveur allumé). Tout se change sans toucher au code, puis /shweselection reload.
 # Un fichier invalide ne change rien : le message nomme la ligne en cause.
 #
 # Commandes :
 #   /zone                     Montre ou cache le contour de sa zone (gardé d'une connexion à l'autre).
 #   /zone copie               Montre ou cache le contour de la copie qu'on s'apprête à coller (//copy puis //paste).
-#   /shselection reload       Recharge config.yml et messages.yml.
-#   /shselection info         Joueurs qui voient un contour et nombre d'affichages.
+#   /shweselection reload       Recharge config.yml et messages.yml.
+#   /shweselection info         Joueurs qui voient un contour et nombre d'affichages.
 #
 # Permissions :
-#   shselection.zone          Voit son contour et utilise /zone (op par défaut : à donner par grade).
-#   shselection.admin.reload, shselection.admin.info   Une par sous-commande (parent : shselection.admin).
+#   shweselection.zone          Voit son contour et utilise /zone (op par défaut : à donner par grade).
+#   shweselection.admin.reload, shweselection.admin.info   Une par sous-commande (parent : shweselection.admin).
 #
 # Placeholders (PlaceholderAPI) :
-#   %shselection_zone%            yes si le joueur voit le contour de sa zone, no sinon.
-#   %shselection_presse_papiers%  yes si le joueur voit le contour de sa copie, no sinon.
+#   %shweselection_zone%            yes si le joueur voit le contour de sa zone, no sinon.
+#   %shweselection_presse_papiers%  yes si le joueur voit le contour de sa copie, no sinon.
 #
 # Unités : les distances sont en blocs, les durées en ticks (20 ticks = 1 seconde).
 # Blocs : noms du jeu en majuscules (RED_CONCRETE).

@@ -1,5 +1,5 @@
 # ============================================================================
-#  SHSelection : messages du chat
+#  SHWESelection : messages du chat
 # ============================================================================
 #  Codes couleur & et &#RRGGBB acceptés. Format SkyHand pour le chat : préfixe
 #  de la couleur du type, texte en &7, mots importants dans la couleur du type.
@@ -20,7 +20,7 @@ chat:
   refus: "&7&l« &f&lSH &8&l» &fCommande inconnue, essayez autre chose."
   indisponible: "&7&l« &c&lSH &8&l» &7Aucun contour n'est montré sur ce serveur pour l'instant."
   joueur-seulement: "&7&l« &c&lSH &8&l» &7Cette commande se fait &cen jeu&7."
-  usage: "&7&l« &e&lSH &8&l» &7Utilisation : &e/shselection <{sous-commandes}>"
+  usage: "&7&l« &e&lSH &8&l» &7Utilisation : &e/shweselection <{sous-commandes}>"
   reload-ok: "&7&l« &a&lSH &8&l» &7Configuration &arechargée&7."
   reload-redemarrage: "&7&l« &e&lSH &8&l» &7Le rythme de relecture se change au prochain redémarrage."
   # {erreur} : le fichier et la ligne en cause

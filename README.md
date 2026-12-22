@@ -2,7 +2,7 @@
 
 <img src="assets/logo.png" alt="SkyHand" width="140">
 
-# SHSelection
+# SHWESelection
 
 *Montre à chaque joueur le contour de la zone qu'il choisit avec WorldEdit, avec des display envoyés à lui seul.*
 
@@ -35,33 +35,33 @@ Utilisé sur : **Opale · Build**.
 ## Dépendances
 
 - Requise, une des deux : `FastAsyncWorldEdit` ou `WorldEdit`
-- Optionnelle : `PlaceholderAPI` (`%shselection_zone%` et `%shselection_presse_papiers%` valent `yes` ou `no` selon le choix
+- Optionnelle : `PlaceholderAPI` (`%shweselection_zone%` et `%shweselection_presse_papiers%` valent `yes` ou `no` selon le choix
   du joueur, pour un bouton de menu)
 
 ## Commandes
 
 | Commande | Alias | Description | Permission |
 |---|---|---|---|
-| `/zone` | — | Montre ou cache le contour de sa zone (gardé d'une connexion à l'autre). | `shselection.zone` |
-| `/zone copie` | — | Montre ou cache le contour de la copie qu'on s'apprête à coller. | `shselection.zone` |
-| `/shselection reload` | — | Recharge `config.yml` et `messages.yml`. Un fichier invalide ne change rien, le message dit la clé en cause. | `shselection.admin.reload` |
-| `/shselection info` | — | Joueurs qui voient un contour et nombre d'affichages. | `shselection.admin.info` |
+| `/zone` | — | Montre ou cache le contour de sa zone (gardé d'une connexion à l'autre). | `shweselection.zone` |
+| `/zone copie` | — | Montre ou cache le contour de la copie qu'on s'apprête à coller. | `shweselection.zone` |
+| `/shweselection reload` | — | Recharge `config.yml` et `messages.yml`. Un fichier invalide ne change rien, le message dit la clé en cause. | `shweselection.admin.reload` |
+| `/shweselection info` | — | Joueurs qui voient un contour et nombre d'affichages. | `shweselection.admin.info` |
 
 ## Permissions
 
 | Permission | Description | Par défaut |
 |---|---|---|
-| `shselection.zone` | Voit le contour de sa zone WorldEdit et le montre ou le cache avec `/zone`. | `op` |
-| `shselection.admin` | Toute l'administration (parent des deux suivantes). | `op` |
-| `shselection.admin.reload` | Recharger `config.yml` et `messages.yml`. | `op` |
-| `shselection.admin.info` | Voir les contours montrés en ce moment. | `op` |
+| `shweselection.zone` | Voit le contour de sa zone WorldEdit et le montre ou le cache avec `/zone`. | `op` |
+| `shweselection.admin` | Toute l'administration (parent des deux suivantes). | `op` |
+| `shweselection.admin.reload` | Recharger `config.yml` et `messages.yml`. | `op` |
+| `shweselection.admin.info` | Voir les contours montrés en ce moment. | `op` |
 
 ## Configuration
 
 Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'ouvrir :
 
 <pre>
-plugins/SHSelection/
+plugins/SHWESelection/
 ├── <a href="src/main/resources/config.yml">config.yml</a>
 ├── <a href="src/main/resources/messages.yml">messages.yml</a>
 └── joueurs.yml   le choix des joueurs, écrit par le plugin

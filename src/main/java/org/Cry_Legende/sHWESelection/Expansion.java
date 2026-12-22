@@ -1,21 +1,21 @@
-package org.Cry_Legende.sHSelection;
+package org.Cry_Legende.sHWESelection;
 
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 
-/** %shselection_zone% et %shselection_presse_papiers% : yes ou no, pour un bouton de menu. */
+/** %shweselection_zone% et %shweselection_presse_papiers% : yes ou no, pour un bouton de menu. */
 final class Expansion extends PlaceholderExpansion {
 
-    private final SHSelection plugin;
+    private final SHWESelection plugin;
 
-    Expansion(SHSelection plugin) {
+    Expansion(SHWESelection plugin) {
         this.plugin = plugin;
     }
 
     @Override
     public @NotNull String getIdentifier() {
-        return "shselection";
+        return "shweselection";
     }
 
     @Override

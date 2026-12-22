@@ -1,4 +1,4 @@
-package org.Cry_Legende.sHSelection;
+package org.Cry_Legende.sHWESelection;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -38,13 +38,13 @@ final class Suivi implements Listener {
         Object connexion;
     }
 
-    private final SHSelection plugin;
+    private final SHWESelection plugin;
     private final Pont pont;
     private final Map<UUID, Vue> vues = new HashMap<>();
     private final java.util.concurrent.ConcurrentLinkedQueue<Runnable> file = new java.util.concurrent.ConcurrentLinkedQueue<>();
     private int erreurs;
 
-    Suivi(SHSelection plugin, Pont pont) {
+    Suivi(SHWESelection plugin, Pont pont) {
         this.plugin = plugin;
         this.pont = pont;
     }
@@ -101,7 +101,7 @@ final class Suivi implements Listener {
 
     /** Ce que ce joueur doit voir ; null : rien (pas le droit, coupé, mauvais monde, pas la baguette en main). */
     private Forme voulue(Player p, Reglages reg) {
-        if (!p.hasPermission(SHSelection.PERMISSION) || reg.mondesIgnores().contains(p.getWorld().getName())) {
+        if (!p.hasPermission(SHWESelection.PERMISSION) || reg.mondesIgnores().contains(p.getWorld().getName())) {
             return null;
         }
         boolean selection = plugin.zoneVisible(p.getUniqueId());
@@ -242,7 +242,7 @@ final class Suivi implements Listener {
         });
     }
 
-    /** Ce que voit un joueur, pour /shselection info. */
+    /** Ce que voit un joueur, pour /shweselection info. */
     int[] etat() {
         int joueurs = 0, affichages = 0;
         for (Vue v : vues.values()) {

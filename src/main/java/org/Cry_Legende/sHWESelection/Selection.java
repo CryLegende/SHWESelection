@@ -12,6 +12,10 @@ import com.sk89q.worldedit.math.Vector3;
 import com.sk89q.worldedit.math.transform.Transform;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.regions.Polygonal2DRegion;
+import com.sk89q.worldedit.regions.CylinderRegion;
+import com.sk89q.worldedit.regions.EllipsoidRegion;
+import com.sk89q.worldedit.regions.ConvexPolyhedralRegion;
+import com.sk89q.worldedit.regions.polyhedron.Triangle;
 import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.regions.selector.CuboidRegionSelector;
 import com.sk89q.worldedit.regions.RegionSelector;
@@ -19,6 +23,8 @@ import com.sk89q.worldedit.session.ClipboardHolder;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 
 /**
@@ -131,7 +137,7 @@ final class Selection {
         return zeroOuUn == 0.0 ? bas : haut;
     }
 
-    /** Les arêtes d'une zone : exactes pour un cuboïde et un polygone, la boîte qui l'entoure pour les autres formes. */
+    /** Le contour d'une zone, d'après sa forme ; la boîte qui l'entoure pour une forme qu'un autre plugin ajouterait. */
     private static List<Forme.Barre> contour(Forme.Genre genre, Region r) {
         if (r instanceof Polygonal2DRegion p) {
             List<int[]> sommets = new ArrayList<>();
@@ -140,7 +146,34 @@ final class Selection {
             }
             return Forme.prisme(genre, sommets, p.getMinimumY(), p.getMaximumY());
         }
+        // WorldEdit compte un rayon depuis le milieu du bloc central : il y ajoute la moitié d'un bloc
+        if (r instanceof CylinderRegion c) {
+            return Forme.cylindre(genre, c.getCenter().x() + 0.5, c.getCenter().z() + 0.5, c.getRadius().x() + 0.5,
+                    c.getRadius().z() + 0.5, c.getMinimumY(), c.getMaximumY());
+        }
+        if (r instanceof EllipsoidRegion e) {
+            return Forme.ellipsoide(genre, e.getCenter().x() + 0.5, e.getCenter().y() + 0.5, e.getCenter().z() + 0.5,
+                    e.getRadius().x() + 0.5, e.getRadius().y() + 0.5, e.getRadius().z() + 0.5);
+        }
+        if (r instanceof ConvexPolyhedralRegion p && !p.getTriangles().isEmpty()) {
+            return polyedre(genre, p);
+        }
         BlockVector3 min = r.getMinimumPoint(), max = r.getMaximumPoint();
         return Forme.boite(genre, min.x(), min.y(), min.z(), max.x(), max.y(), max.z());
+    }
+
+    /** Les arêtes des faces d'un polyèdre, chacune une seule fois. */
+    private static List<Forme.Barre> polyedre(Forme.Genre genre, ConvexPolyhedralRegion p) {
+        Set<Set<Vector3>> vues = new HashSet<>();
+        List<Forme.Barre> b = new ArrayList<>();
+        for (Triangle t : p.getTriangles()) {
+            for (int i = 0; i < 3; i++) {
+                Vector3 un = t.getVertex(i), deux = t.getVertex((i + 1) % 3);
+                if (vues.add(Set.of(un, deux))) {
+                    b.add(new Forme.Barre(genre, un.x() + 0.5, un.y() + 0.5, un.z() + 0.5, deux.x() + 0.5, deux.y() + 0.5, deux.z() + 0.5));
+                }
+            }
+        }
+        return b;
     }
 }

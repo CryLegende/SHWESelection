@@ -91,6 +91,52 @@ record Forme(List<Barre> barres, List<Cube> cubes) {
         return b;
     }
 
+    /** Le plan d'un anneau : à plat, ou debout le long d'un axe. */
+    enum Plan { XZ, XY, ZY }
+
+    /** Un cylindre debout : un anneau en bas, un en haut, et quatre arêtes verticales. Centre et rayons en blocs du monde. */
+    static List<Barre> cylindre(Genre genre, double cx, double cz, double rayonX, double rayonZ, int minY, int maxY) {
+        double bas = minY, haut = maxY + 1.0;
+        List<Barre> b = new ArrayList<>(anneau(genre, Plan.XZ, cx, bas, cz, rayonX, rayonZ));
+        b.addAll(anneau(genre, Plan.XZ, cx, haut, cz, rayonX, rayonZ));
+        for (int s : new int[] {-1, 1}) {
+            b.add(new Barre(genre, cx + s * rayonX, bas, cz, cx + s * rayonX, haut, cz));
+            b.add(new Barre(genre, cx, bas, cz + s * rayonZ, cx, haut, cz + s * rayonZ));
+        }
+        return b;
+    }
+
+    /** Une sphère ou un ellipsoïde : ses trois grands cercles. */
+    static List<Barre> ellipsoide(Genre genre, double cx, double cy, double cz, double rayonX, double rayonY, double rayonZ) {
+        List<Barre> b = new ArrayList<>(anneau(genre, Plan.XZ, cx, cy, cz, rayonX, rayonZ));
+        b.addAll(anneau(genre, Plan.XY, cx, cy, cz, rayonX, rayonY));
+        b.addAll(anneau(genre, Plan.ZY, cx, cy, cz, rayonZ, rayonY));
+        return b;
+    }
+
+    /** Un anneau fermé, d'autant plus de côtés qu'il est grand (16 à 64). */
+    static List<Barre> anneau(Genre genre, Plan plan, double cx, double cy, double cz, double rayonA, double rayonB) {
+        int n = (int) Math.max(16, Math.min(64, Math.ceil(Math.PI * Math.max(rayonA, rayonB))));
+        List<Barre> b = new ArrayList<>(n);
+        double[] avant = null, premier = null;
+        for (int i = 0; i <= n; i++) {
+            double angle = 2 * Math.PI * i / n, a = rayonA * Math.cos(angle), o = rayonB * Math.sin(angle);
+            double[] p = switch (plan) {
+                case XZ -> new double[] {cx + a, cy, cz + o};
+                case XY -> new double[] {cx + a, cy + o, cz};
+                case ZY -> new double[] {cx, cy + o, cz + a};
+            };
+            if (avant == null) {
+                premier = p;
+            } else {
+                double[] q = i == n ? premier : p;
+                b.add(new Barre(genre, avant[0], avant[1], avant[2], q[0], q[1], q[2]));
+            }
+            avant = p;
+        }
+        return b;
+    }
+
     /**
      * Une barre trop longue est coupée en morceaux : un morceau n'est montré que si son milieu est dans la portée du
      * joueur, et une arête de mille blocs doit rester visible de n'importe où.

@@ -22,8 +22,8 @@ de couleur sur ses deux points, et, s'il le demande, le contour de la copie qu'i
   change rien au coût : douze barres pour un cuboïde, mille blocs ou dix millions.
 - **Rien n'est renvoyé tant que la zone ne change pas.** Le jeu du joueur garde les barres ; elles sont remplacées en un
   seul lot quand il choisit un autre point, étend, contracte ou efface sa zone.
-- **Formes.** Un cuboïde et un polygone sont tracés exactement ; toute autre sélection est tracée par la boîte qui
-  l'entoure. Une arête de plus de 64 blocs est coupée en morceaux pour rester visible de partout.
+- **Formes.** Cuboïde, polygone et polyèdre par leurs arêtes ; cylindre par ses deux cercles et quatre arêtes ; sphère et
+  ellipsoïde par leurs trois grands cercles. Une arête de plus de 64 blocs est coupée en morceaux pour rester visible de partout.
 - **Baguette.** Selon `selection.baguette-obligatoire`, le contour n'est montré que tant que le joueur tient la baguette
   de WorldEdit en main, ou en permanence.
 - **Le choix de chaque joueur** (`/zone` pour sa sélection, `/zone copie` pour sa copie) est gardé d'une connexion à l'autre.

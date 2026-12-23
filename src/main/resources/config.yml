@@ -8,8 +8,8 @@
 # aucune entité, et la taille de la zone ne change rien au coût (douze barres pour un cuboïde). Un joueur est regardé
 # à intervalle fixe ; ce qu'il voit n'est renvoyé que lorsque sa zone change.
 #
-# Formes : un cuboïde et un polygone sont tracés exactement ; toute autre sélection (ellipsoïde, cylindre, polyèdre
-# convexe) est tracée par la boîte qui l'entoure.
+# Formes : cuboïde, polygone et polyèdre par leurs arêtes, cylindre par ses deux cercles et quatre arêtes, sphère et
+# ellipsoïde par leurs trois grands cercles.
 #
 # Fichiers : config.yml (ce fichier), messages.yml (tous les textes), joueurs.yml (le choix des joueurs, écrit par le
 # plugin : ne pas le modifier serveur allumé). Tout se change sans toucher au code, puis /shweselection reload.

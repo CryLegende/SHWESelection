@@ -77,4 +77,27 @@ class FormeTest {
             assertEquals(0.05 * Math.sqrt(2), ecartMax, 1e-4);
         }
     }
+
+    @Test
+    void unAnneauEstFermeEtTousSesPointsSontSurLEllipse() {
+        for (double rayon : new double[] {1.5, 10.5, 500.5}) {
+            List<Forme.Barre> a = Forme.anneau(Forme.Genre.SELECTION, Forme.Plan.XZ, 8.5, 64, -3.5, rayon, rayon / 2);
+            assertTrue(a.size() >= 16 && a.size() <= 64);
+            for (int i = 0; i < a.size(); i++) {
+                Forme.Barre b = a.get(i), suivante = a.get((i + 1) % a.size());
+                assertEquals(b.x2(), suivante.x1());
+                assertEquals(b.z2(), suivante.z1());
+                assertEquals(1.0, Math.pow((b.x1() - 8.5) / rayon, 2) + Math.pow((b.z1() + 3.5) / (rayon / 2), 2), 1e-9);
+            }
+        }
+    }
+
+    @Test
+    void unCylindreADeuxAnneauxEtQuatreAretes() {
+        List<Forme.Barre> c = Forme.cylindre(Forme.Genre.SELECTION, 0.5, 0.5, 5.5, 5.5, 60, 69);
+        assertEquals(4, c.stream().filter(b -> b.y1() != b.y2()).count());
+        assertEquals(60.0, c.stream().mapToDouble(Forme.Barre::y1).min().orElseThrow());
+        assertEquals(70.0, c.stream().mapToDouble(Forme.Barre::y2).max().orElseThrow());
+        assertEquals(6.0, c.stream().mapToDouble(Forme.Barre::x1).max().orElseThrow(), 1e-9);
+    }
 }

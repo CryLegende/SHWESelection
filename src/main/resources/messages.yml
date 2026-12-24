@@ -21,8 +21,10 @@ chat:
   indisponible: "&7&l« &c&lSH &8&l» &7Aucun contour n'est montré sur ce serveur pour l'instant."
   joueur-seulement: "&7&l« &c&lSH &8&l» &7Cette commande se fait &cen jeu&7."
   usage: "&7&l« &e&lSH &8&l» &7Utilisation : &e/shweselection <{sous-commandes}>"
+  # Mot inconnu après /zone ; {mot} : mot-presse-papiers. Le premier quand le contour de la copie est coupé (presse-papiers.actif)
+  usage-zone: "&7&l« &e&lSH &8&l» &7Utilisation : &e/zone"
+  usage-zone-copie: "&7&l« &e&lSH &8&l» &7Utilisation : &e/zone &7ou &e/zone {mot}"
   reload-ok: "&7&l« &a&lSH &8&l» &7Configuration &arechargée&7."
-  reload-redemarrage: "&7&l« &e&lSH &8&l» &7Le rythme de relecture se change au prochain redémarrage."
   # {erreur} : le fichier et la ligne en cause
   reload-erreur: "&7&l« &c&lSH &8&l» &7Rien n'a changé, &c{erreur}"
   # {joueurs} joueurs qui voient un contour, {affichages} affichages montrés au total

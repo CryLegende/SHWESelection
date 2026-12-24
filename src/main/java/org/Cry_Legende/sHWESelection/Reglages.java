@@ -47,7 +47,7 @@ record Reglages(boolean selectionParDefaut, boolean presseParDefaut, Set<String>
     private static int borne(YamlConfiguration c, String chemin, int min, int max) {
         int v = c.getInt(chemin);
         if (v < min || v > max) {
-            throw new IllegalArgumentException("« " + chemin + " » : " + v + " n'est pas entre " + min + " et " + max);
+            throw new IllegalArgumentException("config.yml, « " + chemin + " » : " + v + " n'est pas entre " + min + " et " + max);
         }
         return v;
     }

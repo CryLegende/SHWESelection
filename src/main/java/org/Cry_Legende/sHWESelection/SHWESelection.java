@@ -1,27 +1,32 @@
 package org.Cry_Legende.sHWESelection;
 
+import org.Cry_Legende.socle.Ecriture;
 import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.Socle;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabExecutor;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Montre à chaque joueur, par des display envoyés à lui seul, le contour de la zone qu'il choisit avec WorldEdit. */
 public final class SHWESelection extends JavaPlugin implements TabExecutor {
@@ -32,17 +37,19 @@ public final class SHWESelection extends JavaPlugin implements TabExecutor {
     private volatile Reglages reglages;
     private volatile Textes textes;
     private Suivi suivi;
+    private BukkitTask passages;
     private Object expansion;
     /** Les joueurs dont le choix est l'inverse du réglage par défaut (contour de la sélection, contour du presse-papiers) : gardés dans joueurs.yml. */
     private final Set<UUID> zoneInversee = ConcurrentHashMap.newKeySet();
     private final Set<UUID> presseInversee = ConcurrentHashMap.newKeySet();
     /** Joueurs déjà prévenus que leur zone est trop grande. */
     private final Set<UUID> avertis = ConcurrentHashMap.newKeySet();
-    private final Object fichierJoueurs = new Object();
+    /** Vrai quand le choix d'un joueur n'est pas encore dans joueurs.yml. */
+    private final AtomicBoolean aEcrire = new AtomicBoolean();
 
     @Override
     public void onEnable() {
-        declarerPermissions();
+        Socle.demarrer(this);
         PluginManager pm = getServer().getPluginManager();
         if (!pm.isPluginEnabled("FastAsyncWorldEdit") && !pm.isPluginEnabled("WorldEdit")) {
             getLogger().severe("Ni WorldEdit ni FastAsyncWorldEdit sur ce serveur : rien à montrer, SHWESelection s'arrête.");
@@ -51,11 +58,15 @@ public final class SHWESelection extends JavaPlugin implements TabExecutor {
         }
         try {
             reglages = lireReglages();
+        } catch (IllegalArgumentException e) {
+            getLogger().severe("Réglages du jar utilisés, " + e.getMessage());
+            reglages = Reglages.lire(defauts("config.yml"), defauts("config.yml"), getLogger()::warning);
+        }
+        try {
             textes = new Textes(lire("messages.yml"));
-        } catch (RuntimeException e) {
-            getLogger().severe("Configuration invalide, SHWESelection s'arrête : " + e.getMessage());
-            pm.disablePlugin(this);
-            return;
+        } catch (IllegalArgumentException e) {
+            getLogger().severe("Textes du jar utilisés, " + e.getMessage());
+            textes = new Textes(defauts("messages.yml"));
         }
         lireJoueurs();
         for (String nom : List.of("zone", "shweselection")) {
@@ -72,7 +83,7 @@ public final class SHWESelection extends JavaPlugin implements TabExecutor {
         }
         suivi = new Suivi(this, pont);
         pm.registerEvents(suivi, this);
-        Bukkit.getScheduler().runTaskTimer(this, suivi::passage, 20L, reglages.verification());
+        lancerPassages();
         if (pm.isPluginEnabled("PlaceholderAPI")) {
             expansion = new Expansion(this);
             ((Expansion) expansion).register();
@@ -89,16 +100,14 @@ public final class SHWESelection extends JavaPlugin implements TabExecutor {
         if (suivi != null) {
             suivi.fermerTout();
         }
+        ecrireJoueurs();
     }
 
-    /** Un chargement à chaud ne déclare pas les permissions de plugin.yml : celles à « true » seraient refusées. */
-    private void declarerPermissions() {
-        PluginManager pm = getServer().getPluginManager();
-        for (org.bukkit.permissions.Permission p : getPluginMeta().getPermissions()) {
-            if (pm.getPermission(p.getName()) == null) {
-                pm.addPermission(p);
-            }
+    private void lancerPassages() {
+        if (passages != null) {
+            passages.cancel();
         }
+        passages = Bukkit.getScheduler().runTaskTimer(this, suivi::passage, reglages.verification(), reglages.verification());
     }
 
     // ------------------------------------------------------------------ réglages des joueurs
@@ -128,6 +137,11 @@ public final class SHWESelection extends JavaPlugin implements TabExecutor {
         }
     }
 
+    /** Un joueur parti : sa zone trop grande lui sera redite à sa prochaine connexion. */
+    void oublier(UUID id) {
+        avertis.remove(id);
+    }
+
     /** Bascule le contour de la sélection (ou du presse-papiers) d'un joueur et le garde pour ses prochaines connexions. */
     private void basculer(Player p, boolean presse) {
         UUID id = p.getUniqueId();
@@ -144,9 +158,10 @@ public final class SHWESelection extends JavaPlugin implements TabExecutor {
                 zoneInversee.remove(id);
             }
         }
-        ecrireJoueurs();
+        if (!aEcrire.getAndSet(true)) {
+            Bukkit.getScheduler().runTaskAsynchronously(this, this::ecrireJoueurs);
+        }
         textes.envoyer(p, presse ? (etat ? "copie-affichee" : "copie-cachee") : (etat ? "zone-affichee" : "zone-cachee"));
-        suivi.revoir(p);
     }
 
     @Override
@@ -158,10 +173,12 @@ public final class SHWESelection extends JavaPlugin implements TabExecutor {
                 textes.envoyer(s, "refus");
             } else if (suivi == null) {
                 textes.envoyer(s, "indisponible");
-            } else if (args.length > 0 && args[0].equalsIgnoreCase(textes.texte("mot-presse-papiers")) && reglages.presseActif()) {
+            } else if (args.length == 0) {
+                basculer(p, false);
+            } else if (reglages.presseActif() && args[0].equalsIgnoreCase(textes.texte("mot-presse-papiers"))) {
                 basculer(p, true);
             } else {
-                basculer(p, false);
+                textes.envoyer(s, reglages.presseActif() ? "usage-zone-copie" : "usage-zone", "mot", textes.texte("mot-presse-papiers"));
             }
             return true;
         }
@@ -221,16 +238,19 @@ public final class SHWESelection extends JavaPlugin implements TabExecutor {
             Textes t = new Textes(lire("messages.yml"));
             reglages = r;
             textes = t;
-        } catch (RuntimeException e) {
-            textes.envoyer(s, "reload-erreur", "erreur", String.valueOf(e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            textes.envoyer(s, "reload-erreur", "erreur", e.getMessage());
             return;
         }
+        if (suivi != null) {
+            lancerPassages();
+        }
         textes.envoyer(s, "reload-ok");
-        textes.envoyer(s, "reload-redemarrage");
     }
 
     // ------------------------------------------------------------------ fichiers
 
+    /** @throws IllegalArgumentException si le fichier est illisible ou qu'une valeur sort de ses bornes : le message dit où */
     private Reglages lireReglages() {
         return Reglages.lire(lire("config.yml"), defauts("config.yml"), getLogger()::warning);
     }
@@ -238,9 +258,8 @@ public final class SHWESelection extends JavaPlugin implements TabExecutor {
     private YamlConfiguration lire(String nom) {
         try {
             return FichierConfig.charger(this, nom);
-        } catch (Exception e) {
-            String message = String.valueOf(e.getMessage());
-            throw new IllegalArgumentException(nom + " illisible, " + (message.startsWith(nom + " : ") ? message.substring(nom.length() + 3) : message));
+        } catch (IOException | InvalidConfigurationException e) {
+            throw new IllegalArgumentException(e.getMessage() == null ? nom + " : " + e : e.getMessage(), e);
         }
     }
 
@@ -251,43 +270,45 @@ public final class SHWESelection extends JavaPlugin implements TabExecutor {
 
     /** joueurs.yml : les joueurs dont le choix n'est pas celui de config.yml. */
     private void lireJoueurs() {
-        File f = new File(getDataFolder(), "joueurs.yml");
-        if (!f.isFile()) {
+        YamlConfiguration y;
+        try {
+            y = FichierConfig.lire(fichierJoueurs());
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().warning("Le choix des joueurs repart de config.yml, " + e.getMessage());
             return;
         }
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
-        for (String id : y.getStringList("selection-inversee")) {
+        lireIds(y, "selection-inversee", zoneInversee);
+        lireIds(y, "presse-papiers-inverse", presseInversee);
+    }
+
+    private void lireIds(YamlConfiguration y, String cle, Set<UUID> dans) {
+        for (String id : y.getStringList(cle)) {
             try {
-                zoneInversee.add(UUID.fromString(id));
-            } catch (IllegalArgumentException ignore) {
-                getLogger().warning("joueurs.yml : « " + id + " » n'est pas un identifiant de joueur.");
-            }
-        }
-        for (String id : y.getStringList("presse-papiers-inverse")) {
-            try {
-                presseInversee.add(UUID.fromString(id));
+                dans.add(UUID.fromString(id));
             } catch (IllegalArgumentException ignore) {
                 getLogger().warning("joueurs.yml : « " + id + " » n'est pas un identifiant de joueur.");
             }
         }
     }
 
-    private void ecrireJoueurs() {
-        synchronized (fichierJoueurs) {
-            YamlConfiguration y = new YamlConfiguration();
-            y.options().setHeader(List.of("Les joueurs dont le contour n'est pas celui de config.yml (joueurs.selection-par-defaut et",
-                    "joueurs.presse-papiers-par-defaut). Ne pas modifier serveur allumé : le plugin le réécrit à chaque choix."));
-            y.set("selection-inversee", zoneInversee.stream().map(UUID::toString).sorted().toList());
-            y.set("presse-papiers-inverse", presseInversee.stream().map(UUID::toString).sorted().toList());
-            try {
-                getDataFolder().mkdirs();
-                File f = new File(getDataFolder(), "joueurs.yml");
-                File tmp = new File(getDataFolder(), "joueurs.yml.part");
-                y.save(tmp);
-                java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-            } catch (IOException e) {
-                getLogger().warning("joueurs.yml non écrit : " + e.getMessage());
-            }
+    private Path fichierJoueurs() {
+        return getDataFolder().toPath().resolve("joueurs.yml");
+    }
+
+    /** Écrit joueurs.yml si un choix y manque : hors du fil du jeu quand un joueur choisit, à l'arrêt pour ce qui attend encore. */
+    private synchronized void ecrireJoueurs() {
+        if (!aEcrire.getAndSet(false)) {
+            return;
+        }
+        YamlConfiguration y = new YamlConfiguration();
+        y.options().setHeader(List.of("Les joueurs dont le contour n'est pas celui de config.yml (joueurs.selection-par-defaut et",
+                "joueurs.presse-papiers-par-defaut). Ne pas modifier serveur allumé : le plugin le réécrit à chaque choix."));
+        y.set("selection-inversee", zoneInversee.stream().map(UUID::toString).sorted().toList());
+        y.set("presse-papiers-inverse", presseInversee.stream().map(UUID::toString).sorted().toList());
+        try {
+            Ecriture.ecrire(fichierJoueurs(), y.saveToString());
+        } catch (IOException e) {
+            getLogger().warning("joueurs.yml non écrit : " + e.getMessage());
         }
     }
 }

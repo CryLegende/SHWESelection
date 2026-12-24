@@ -25,8 +25,8 @@ import java.util.logging.Level;
 /**
  * Montre à chaque joueur le contour de sa zone WorldEdit : des display de bloc fabriqués par le serveur mais jamais posés
  * dans le monde, envoyés à lui seul. Un joueur est regardé à intervalle fixe (config.yml, affichage.verification) ; ce qu'il
- * voit ne change que si sa zone change : sinon rien n'est envoyé, le jeu garde les affichages. Tout l'état vit sur le
- * fil principal, les commandes ne font que déposer une tâche.
+ * voit ne change que si sa zone ou les réglages changent : sinon rien n'est envoyé, le jeu garde les affichages. Tout l'état
+ * vit sur le fil principal, les évènements et les commandes ne font que déposer une tâche.
  */
 final class Suivi implements Listener {
 
@@ -38,6 +38,7 @@ final class Suivi implements Listener {
         Forme forme = Forme.VIDE;
         int[] ids = new int[0];
         UUID monde;
+        Reglages reglages;
         Object connexion;
     }
 
@@ -55,11 +56,6 @@ final class Suivi implements Listener {
     /** Depuis n'importe quel fil : à faire au prochain passage, sur le fil principal. */
     void plusTard(Runnable r) {
         file.add(r);
-    }
-
-    /** Un joueur qui vient de changer un réglage est revu tout de suite. */
-    void revoir(Player p) {
-        plusTard(() -> passer(p, plugin.reglages()));
     }
 
     void passage() {
@@ -96,10 +92,11 @@ final class Suivi implements Listener {
             v = new Vue();
             vues.put(p.getUniqueId(), v);
         }
-        if (voulue.equals(v.forme) && p.getWorld().getUID().equals(v.monde)) {
+        // un reload remplace l'objet Reglages : ce qui est montré est redessiné avec les nouveaux blocs, la nouvelle épaisseur…
+        if (voulue.equals(v.forme) && p.getWorld().getUID().equals(v.monde) && v.reglages == reg) {
             return;
         }
-        montrer(p, v, voulue);
+        montrer(p, v, voulue, reg);
     }
 
     /** Ce que ce joueur doit voir ; null : rien (pas le droit, coupé, mauvais monde, pas la baguette en main). */
@@ -143,8 +140,7 @@ final class Suivi implements Listener {
     }
 
     /** Remplace ce que voit le joueur par cette forme, en un seul lot. */
-    private void montrer(Player p, Vue v, Forme forme) {
-        Reglages reg = plugin.reglages();
+    private void montrer(Player p, Vue v, Forme forme, Reglages reg) {
         List<Object> paquets = new ArrayList<>();
         if (v.ids.length > 0) {
             paquets.add(pont.retrait(v.ids));
@@ -165,6 +161,7 @@ final class Suivi implements Listener {
         v.ids = ids.stream().mapToInt(Integer::intValue).toArray();
         v.forme = forme;
         v.monde = monde.getUID();
+        v.reglages = reg;
     }
 
     private void retirer(Player p, Vue v, boolean paquets) {
@@ -234,7 +231,10 @@ final class Suivi implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void depart(PlayerQuitEvent e) {
         UUID id = e.getPlayer().getUniqueId();
-        plusTard(() -> vues.remove(id));
+        plusTard(() -> {
+            vues.remove(id);
+            plugin.oublier(id);
+        });
     }
 
     /** Le client oublie ses entités en changeant de monde : la zone est redessinée dans le nouveau. */

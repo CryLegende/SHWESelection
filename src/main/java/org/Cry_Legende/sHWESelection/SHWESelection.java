@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHWESelection;
 
+import org.Cry_Legende.socle.FichierConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;

@@ -139,14 +139,18 @@ record Forme(List<Barre> barres, List<Cube> cubes) {
 
     /**
      * Une barre trop longue est coupée en morceaux : un morceau n'est montré que si son milieu est dans la portée du
-     * joueur, et une arête de mille blocs doit rester visible de n'importe où.
+     * joueur, et une arête de mille blocs doit rester visible de n'importe où. Le découpage s'arrête à « nombreMax » morceaux :
+     * une arête de plusieurs millions de blocs ne coûte pas plus que ce qui sera montré.
      */
-    static List<Barre> couper(List<Barre> barres, double longueurMax) {
-        List<Barre> out = new ArrayList<>(barres.size());
+    static List<Barre> couper(List<Barre> barres, double longueurMax, int nombreMax) {
+        List<Barre> out = new ArrayList<>(Math.min(barres.size(), nombreMax));
         for (Barre b : barres) {
             double l = b.longueur();
             int n = Math.max(1, (int) Math.ceil(l / longueurMax));
             for (int i = 0; i < n; i++) {
+                if (out.size() >= nombreMax) {
+                    return out;
+                }
                 double t1 = (double) i / n, t2 = (double) (i + 1) / n;
                 out.add(new Barre(b.genre(), b.x1() + (b.x2() - b.x1()) * t1, b.y1() + (b.y2() - b.y1()) * t1, b.z1() + (b.z2() - b.z1()) * t1,
                         b.x1() + (b.x2() - b.x1()) * t2, b.y1() + (b.y2() - b.y1()) * t2, b.z1() + (b.z2() - b.z1()) * t2));

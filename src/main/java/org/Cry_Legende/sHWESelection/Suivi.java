@@ -131,7 +131,7 @@ final class Suivi implements Listener {
         if (presse) {
             barres.addAll(Selection.presse(p).barres());
         }
-        return new Forme(List.copyOf(Forme.couper(barres, reg.longueurBarre())), List.copyOf(cubes));
+        return new Forme(List.copyOf(Forme.couper(barres, reg.longueurBarre(), reg.barresMax())), List.copyOf(cubes));
     }
 
     private static boolean tientLaBaguette(Player p) {
@@ -148,11 +148,7 @@ final class Suivi implements Listener {
         }
         World monde = p.getWorld();
         List<Integer> ids = new ArrayList<>();
-        int restantes = reg.barresMax();
         for (Forme.Barre b : forme.barres()) {
-            if (restantes-- <= 0) {
-                break;
-            }
             BlockDisplay d = barre(monde, b, reg);
             pont.apparition(d, paquets);
             ids.add(d.getEntityId());

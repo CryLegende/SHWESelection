@@ -23,7 +23,7 @@ class FormeTest {
 
     @Test
     void uneBarreTropLongueEstCoupeeEnMorceauxContigus() {
-        List<Forme.Barre> coupees = Forme.couper(List.of(new Forme.Barre(Forme.Genre.SELECTION, 0, 0, 0, 200, 0, 0)), 64);
+        List<Forme.Barre> coupees = Forme.couper(List.of(new Forme.Barre(Forme.Genre.SELECTION, 0, 0, 0, 200, 0, 0)), 64, 600);
         assertEquals(4, coupees.size());
         assertEquals(0.0, coupees.getFirst().x1());
         assertEquals(200.0, coupees.getLast().x2(), 1e-9);
@@ -31,6 +31,15 @@ class FormeTest {
             assertEquals(coupees.get(i - 1).x2(), coupees.get(i).x1(), 1e-9);
         }
         assertTrue(coupees.stream().allMatch(c -> c.longueur() <= 64.0 + 1e-9));
+    }
+
+    /** Deux points très éloignés suffisent à demander des centaines de milliers de morceaux : seuls ceux qui seront montrés sont faits. */
+    @Test
+    void uneAreteDePlusieursMillionsDeBlocsNeCoutePasPlusQueCeQuiEstMontre() {
+        List<Forme.Barre> boite = Forme.boite(Forme.Genre.SELECTION, 0, 64, 0, 24_999_999, 64, 0);
+        List<Forme.Barre> coupees = Forme.couper(boite, 64, 600);
+        assertEquals(600, coupees.size());
+        assertEquals(12, Forme.couper(Forme.boite(Forme.Genre.SELECTION, 0, 0, 0, 9, 9, 9), 64, 600).size());
     }
 
     @Test

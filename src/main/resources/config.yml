@@ -5,8 +5,8 @@
 # Montre à chaque joueur le contour de la zone qu'il choisit avec WorldEdit (ou FastAsyncWorldEdit) : une barre le long
 # de chaque arête de sa sélection, un bloc de couleur sur ses deux points, et, s'il le demande, le contour de la copie
 # qu'il s'apprête à coller. Tout est dessiné avec des « display » envoyés au seul joueur concerné : le serveur ne garde
-# aucune entité, et la taille de la zone ne change rien au coût (douze barres pour un cuboïde). Un joueur est regardé
-# à intervalle fixe ; ce qu'il voit n'est renvoyé que lorsque sa zone change.
+# aucune entité, et une zone immense ne coûte pas plus que barres-maximum (douze barres pour un cuboïde ordinaire). Un
+# joueur est regardé à intervalle fixe ; ce qu'il voit n'est renvoyé que lorsque sa zone change.
 #
 # Formes : cuboïde, polygone et polyèdre par leurs arêtes, cylindre par ses deux cercles et quatre arêtes, sphère et
 # ellipsoïde par leurs trois grands cercles.

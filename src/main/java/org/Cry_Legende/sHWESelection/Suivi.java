@@ -30,7 +30,10 @@ import java.util.logging.Level;
  */
 final class Suivi implements Listener {
 
-    /** Ce qu'un joueur voit en ce moment. */
+    /** Le jeu refuse un lot de plus de 4096 paquets et coupe la connexion : au-delà de ce nombre, plusieurs lots se suivent. */
+    private static final int PAQUETS_PAR_LOT = 4000;
+
+    /** Ce qu'un joueur voit en ce moment, et les réglages avec lesquels c'est dessiné. */
     private static final class Vue {
         Forme forme = Forme.VIDE;
         int[] ids = new int[0];
@@ -185,7 +188,17 @@ final class Suivi implements Listener {
                 return;
             }
         }
-        pont.envoyer(v.connexion, pont.lot(paquets));
+        for (List<Object> lot : lots(paquets)) {
+            pont.envoyer(v.connexion, pont.lot(lot));
+        }
+    }
+
+    static List<List<Object>> lots(List<Object> paquets) {
+        List<List<Object>> lots = new ArrayList<>(1);
+        for (int i = 0; i < paquets.size(); i += PAQUETS_PAR_LOT) {
+            lots.add(paquets.subList(i, Math.min(paquets.size(), i + PAQUETS_PAR_LOT)));
+        }
+        return lots;
     }
 
     /** Une barre entre deux points : un bloc étiré, tourné dans le sens de la barre, centré sur son milieu. */

@@ -20,6 +20,7 @@ import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.regions.selector.CuboidRegionSelector;
 import com.sk89q.worldedit.regions.RegionSelector;
 import com.sk89q.worldedit.session.ClipboardHolder;
+import com.sk89q.worldedit.world.World;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -51,6 +52,14 @@ final class Selection {
     }
 
     /**
+     * La sélection de ce joueur dans ce monde, null si elle est dans un autre. Demandée pour un autre monde que le sien, WorldEdit
+     * l'efface : un joueur qui passe par le spawn doit la retrouver en revenant.
+     */
+    static RegionSelector selecteur(LocalSession session, World monde) {
+        return monde.equals(session.getSelectionWorld()) ? session.getRegionSelector(monde) : null;
+    }
+
+    /**
      * Le contour de la sélection du joueur dans le monde où il est ; {@link Forme#VIDE} s'il n'en a pas ou qu'elle n'est
      * pas finie. Une zone de plus de « tailleMax » blocs (0 : aucune limite) donne null.
      */
@@ -59,7 +68,7 @@ final class Selection {
         if (s == null) {
             return Forme.VIDE;
         }
-        RegionSelector sel = s.getRegionSelector(BukkitAdapter.adapt(joueur.getWorld()));
+        RegionSelector sel = selecteur(s, BukkitAdapter.adapt(joueur.getWorld()));
         if (sel == null) {
             return Forme.VIDE;
         }

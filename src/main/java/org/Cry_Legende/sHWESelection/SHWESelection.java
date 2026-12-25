@@ -184,7 +184,12 @@ public final class SHWESelection extends JavaPlugin implements TabExecutor {
         }
         String sous = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
         if (!SOUS_COMMANDES.contains(sous) || !s.hasPermission("shweselection.admin." + sous)) {
-            textes.envoyer(s, "usage", "sous-commandes", String.join("|", permises(s)));
+            List<String> permises = permises(s);
+            if (permises.isEmpty()) {
+                textes.envoyer(s, "refus");
+            } else {
+                textes.envoyer(s, "usage", "sous-commandes", String.join("|", permises));
+            }
             return true;
         }
         if (sous.equals("reload")) {
